@@ -1,0 +1,82 @@
+.pieces-browse {
+  --catalogue-serif: var(--font-fs-garamond);
+  --catalogue-sans: var(--font-fs-familjen);
+}
+.pieces-browse .cat-head {
+  position: sticky;
+  top: 0;
+  z-index: 31;
+  background: var(--paper);
+}
+.pieces-browse .cat-head select {
+  max-width: 35vw;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--paper);
+  font: italic 500 clamp(1rem, 1.4vw, 1.3rem)/1.2 var(--catalogue-serif), Georgia, serif;
+  cursor: pointer;
+}
+.pieces-browse .rack-set { height: calc(100svh - 65px); }
+.pieces-browse .rack-scene { top: 0; }
+@media(max-width:759px), (max-width:1024px) and (orientation:portrait) {
+  .pieces-browse .rack-scene { margin-top: clamp(0px, 13svh - 24vw, 22px); }
+  .pieces-browse .rack-footer {
+    margin-top: clamp(0px, 18svh - 33vw, 34px);
+    padding-bottom: max(clamp(12px, 9svh - 14vw, 28px), env(safe-area-inset-bottom));
+  }
+}
+@media(max-width:700px) {
+  .pieces-browse .rack-set { height: calc(100svh - 56px); }
+}
+.pieces-browse .cat-head select:disabled { opacity: 1; }
+.collection-cover {
+  --cover-ink: #1c0404;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+}
+.collection-cover:empty { display: none; }
+.collection-cover[data-collection="relics"] { --cover-ink: #0d0a08; }
+.collection-cover[data-collection="afterlife"] { --cover-ink: #1b0506; }
+.cover-leaf {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(50% + 1px);
+  background: var(--cover-ink);
+  overflow: hidden;
+  will-change: transform;
+}
+.cover-leaf:last-child { left: auto; right: 0; }
+/* Overlap the leaves by two pixels to prevent light leaks on odd viewport widths.
+   Both image origins coincide exactly when the leaves meet. */
+.cover-print {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(200% - 2px);
+  display: grid;
+  place-items: center;
+  color: #f5e5c9;
+  font: italic 400 clamp(52px, 10vmin, 140px)/1 var(--catalogue-serif), Georgia, serif;
+}
+.cover-leaf:last-child .cover-print { left: auto; right: 0; }
+.cover-print img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (min-aspect-ratio: 6/5) {
+  .cover-print img {
+    width: 120dvh;
+    mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+  }
+}
+@media (max-width: 359px) {
+  .pieces-browse .cat-head { gap: 5px; }
+  .pieces-browse .cat-brand { font-size: 1.3rem; }
+  .pieces-browse .cat-head select { font-size: .93rem; }
+}

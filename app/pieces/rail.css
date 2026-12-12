@@ -103,6 +103,8 @@ html:has(.rack:not([style*="display: none"] *)) {
 .rack-scene {
   position: absolute;
   inset: 55px 0 0;
+  container-type: size;
+  isolation: isolate;
   touch-action: pan-y pinch-zoom;
   cursor: grab;
   user-select: none;
@@ -170,6 +172,12 @@ html:has(.rack:not([style*="display: none"] *)) {
   color: transparent;
   margin-top: -0.13em;
   position: relative;
+}
+.rack-caption h1[data-piece="afterlife"] b {
+  font: italic 700 clamp(60px, 8vw, 145px)/.85 var(--serif);
+  letter-spacing: -.055em;
+  text-transform: none;
+  margin-bottom: .1em;
 }
 .rack-footer {
   position: absolute;
@@ -240,6 +248,7 @@ html:has(.rack:not([style*="display: none"] *)) {
   padding: 8px clamp(15px, 1.6vw, 25px);
   font: italic 500 clamp(21px, 1.65vw, 31px) / 1.1 var(--serif);
   min-width: 53%;
+  white-space: nowrap;
 }
 .rack-order a:hover {
   background: #443732;
@@ -249,7 +258,7 @@ html:has(.rack:not([style*="display: none"] *)) {
     18px/1 Arial,
     sans-serif;
 }
-@media (max-width: 759px) {
+@media (max-width: 759px), (max-width: 1024px) and (orientation: portrait) {
   .rack {
     --edge: clamp(17px, 4.7vw, 32px);
   }
@@ -265,6 +274,7 @@ html:has(.rack:not([style*="display: none"] *)) {
     top: calc(58px + 4svh);
   }
   .rack-scene {
+    --stacked-rail: 1;
     position: relative;
     inset: auto;
     flex: 1;
@@ -289,6 +299,12 @@ html:has(.rack:not([style*="display: none"] *)) {
     align-items: baseline;
     gap: 0.1em;
     white-space: nowrap;
+  }
+  /* Reserve the same title line for both pieces so settling a swipe never
+     resizes the rail canvas or shifts the illustrated disc. */
+  .rack-set[data-collection="the-fall"] .rack-caption {
+    min-height: calc(clamp(54px, 18vw, 105px) + 34px);
+    justify-content: center;
   }
   .rack-caption h1 b {
     font-size: clamp(37px, 11vw, 76px);
@@ -329,12 +345,13 @@ html:has(.rack:not([style*="display: none"] *)) {
   .rack-order a {
     width: 56%;
     padding-inline: 15px;
-    font-size: 22px;
+    gap: 8px;
+    font-size: clamp(19px, 5.5vw, 22px);
   }
   .rack-poster {
     left: 48%;
     height: auto;
-    width: 84%;
+    width: 87%;
     max-width: none;
   }
 }
@@ -383,35 +400,30 @@ html:has(.rack:not([style*="display: none"] *)) {
 .rack-select::before {left:17px}.rack-select::after {right:17px}
 .rack-art {
   position: absolute;
-  top: 52%;
+  top: min(51%, calc(15% + 27vw));
   left: 68%;
-  width: min(64vw, 104svh);
+  width: min(60vw, 92cqh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   pointer-events: none;
   overflow: hidden;
   z-index: -1;
-  mask-image: radial-gradient(ellipse closest-side, #000 93%, transparent 106%);
+  border-radius: 50%;
 }
 .rack-art > [data-poster], .rack-ink, .rack-art > .is-printing::after {
   position: absolute;
   inset: 0;
 }
 .rack-ink {
-  background-position: center;
-  background-repeat:no-repeat;
-  background-size: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .rack-art > .is-printing {
   z-index: 1;
   mask: url("/rail/ink-stencil.webp") var(--stroke) center / 240% 100% no-repeat;
 }
-.is-turning .rack-ink::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  mask-image: radial-gradient(closest-side, #000 97%, transparent 99%);
+.is-turning .rack-ink {
   transform: rotate(var(--disc-angle));
 }
 .rack-art > .is-printing::after {
@@ -423,9 +435,13 @@ html:has(.rack:not([style*="display: none"] *)) {
 .rack-caption p {font:italic 500 clamp(16px,1.7vw,26px)/1 var(--serif);text-transform:none;letter-spacing:0}
 .rack-count {font:italic 500 16px var(--serif);white-space:nowrap}
 .rack-picker {gap:8px}
-@media(max-width:759px){
-  .rack-art {top:44%;left:48%;width:min(125vw, 82svh);}
-  .rack-caption {gap:4px}
+@media(max-width:759px), (max-width:1024px) and (orientation:portrait) {
+  .rack-art {top:min(49%, calc(16% + 42vw)); left:48%; width:min(103vw, 92cqh);}
+  .rack-caption {gap:9px; margin-top:4px}
   .rack-caption p {font-size:18px}
-  .rack-caption h1[data-piece="afterlife"] b {font:italic 700 clamp(52px,16vw,84px)/.85 var(--serif);text-transform:none}
+  .rack-caption h1[data-piece="afterlife"] b {font-size:clamp(52px,16vw,84px)}
+}
+@media (max-width: 759px) and (max-height: 620px) {
+  .rack-set {min-height: 510px}
+  .rack-scene {min-height: 258px}
 }

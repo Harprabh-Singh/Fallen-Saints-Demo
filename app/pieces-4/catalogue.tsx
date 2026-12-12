@@ -2,10 +2,11 @@
 
 /* eslint-disable @next/next/no-img-element -- The transparent garment plates are already compressed. */
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Purchase } from "./shop";
-import { COLLECTIONS, WORLDS, type CollectionId } from "@/lib/collections";
+import { WORLDS } from "@/lib/collections";
 import { inr, type Piece } from "@/lib/pieces";
+import { showPlate } from "../pieces/(browse)/catalogue-position";
 
 function GarmentPlate({ piece, collection }: { piece: Piece; collection: string }) {
   const [split, setSplit] = useState(72);
@@ -27,15 +28,14 @@ function GarmentPlate({ piece, collection }: { piece: Piece; collection: string 
 }
 
 export function Catalogue() {
-  const [collection, setCollection] = useState<CollectionId | "all">("all");
   const [position, setPosition] = useState(0);
   const rail = useRef<HTMLDivElement>(null);
-  const visible = WORLDS.filter(world => collection === "all" || world.collection === collection);
-  const selectCollection = (value: typeof collection) => {
-    setCollection(value);
-    setPosition(0);
-    rail.current?.scrollTo({ left: 0, behavior: "instant" });
-  };
+  useLayoutEffect(() => {
+    const piece = new URLSearchParams(window.location.search).get("piece");
+    if (piece && rail.current && WORLDS.some(world => world.piece.id === piece))
+      showPlate(rail.current, piece);
+  }, []);
+  const visible = WORLDS;
   const moveRail = (index: number) => {
     const container = rail.current;
     const target = container?.children[index] as HTMLElement | undefined;
@@ -56,10 +56,7 @@ export function Catalogue() {
       <div className="cat-heading"><div><p><span>Ch. I</span> &nbsp; Drop 01</p><h1 id="cat-title">The <em>pieces.</em></h1></div>
         <span className="cat-count" aria-live="polite">{visible.length} {visible.length === 1 ? "piece" : "pieces"}</span>
       </div>
-      <div className="cat-toolbar"><nav className="cat-filters" aria-label="Filter by collection">
-        <button aria-pressed={collection === "all"} onClick={() => selectCollection("all")}>All pieces</button>
-        {COLLECTIONS.map(c => <button key={c.id} aria-pressed={collection === c.id} onClick={() => selectCollection(c.id)}>{c.name}</button>)}
-      </nav><p className="cat-instruction">Slide the seam to compare both sides.</p></div>
+      <div className="cat-toolbar"><p className="cat-instruction">Slide the seam to compare both sides.</p></div>
       <div ref={rail} className="cat-rail" onScroll={updatePosition}>
         {visible.map((world) => <article key={world.piece.id} className="cat-card" aria-label={world.piece.name}>
           <GarmentPlate piece={world.piece} collection={world.collectionLabel} />

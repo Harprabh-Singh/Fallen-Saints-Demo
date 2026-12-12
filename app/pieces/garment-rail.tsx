@@ -2,47 +2,47 @@
 
 /* eslint-disable @next/next/no-img-element -- The first paint uses the same compressed cutout as the interactive rail. */
 import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useBag } from "@/components/bag";
-import { COLLECTIONS, WORLDS, type CollectionId, type World } from "@/lib/collections";
+import { WORLDS, type CollectionId, type World } from "@/lib/collections";
 import { inr } from "@/lib/pieces";
 import { createRail } from "./rail-renderer";
 import { createPosterWipe } from "./poster-wipe";
+import { RailSelection } from "./(browse)/rail-selection";
 
-type Filter = "all" | CollectionId;
-const byCollection = (filter: Filter) =>
-  WORLDS.filter((w) => filter === "all" || w.collection === filter);
 const number = (n: number) => String(n).padStart(2, "0");
 
-function Exhibition({
-  worlds,
-  filter,
-  previous,
-  select,
-}: {
-  worlds: World[];
-  filter: Filter;
-  previous: string | null;
-  select: (value: Filter, from: string) => void;
-}) {
+export function GarmentRail({ collection }: { collection: CollectionId }) {
+  const worlds = WORLDS.filter(world => world.collection === collection);
+  return <main className="rack" data-lp><Exhibition key={collection} worlds={worlds} /></main>;
+}
+
+function Exhibition({ worlds }: { worlds: World[] }) {
   const { open } = useBag();
   const [slot, setSlot] = useState(0);
   const [painted, setPainted] = useState(false);
   const active = ((slot % worlds.length) + worlds.length) % worlds.length;
   const { piece, collectionLabel } = worlds[active];
+  const selectionRef = useContext(RailSelection);
+  useLayoutEffect(() => { if (selectionRef) selectionRef.current = piece.id; }, [piece.id, selectionRef]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReturnType<typeof createRail>>(null);
   const gesture = useRef<{ id: number; x: number; y: number; start: number; locked: boolean } | null>(
     null,
   );
   const artwork = useRef<HTMLDivElement>(null);
-  const didPaint = useRef(false);
+  const initializingAt = useRef<number | null>(null);
   const initialIds = useRef(worlds.map((w) => w.piece.id));
   useEffect(() => {
-    const wipe = createPosterWipe(artwork.current!, initialIds.current, previous);
-    const rail = createRail(canvas.current!, initialIds.current, 0, () => {
-      if (!didPaint.current) {
-        didPaint.current = true;
+    const requested = window.history.state?.railPiece ?? new URLSearchParams(window.location.search).get("piece");
+    const restored = Math.max(0, initialIds.current.indexOf(requested));
+    initializingAt.current = restored;
+    let didPaint = false;
+    const wipe = createPosterWipe(artwork.current!, initialIds.current, null);
+    const rail = createRail(canvas.current!, initialIds.current, restored, () => {
+      if (!didPaint) {
+        didPaint = true;
+        setSlot(restored);
         setPainted(true);
       }
     }, wipe.seek);
@@ -52,8 +52,10 @@ function Exhibition({
       wipe.dispose();
       renderer.current = null;
     };
-  }, [previous]);
+  }, []);
   useEffect(() => {
+    if (initializingAt.current !== null && initializingAt.current !== slot) return;
+    initializingAt.current = null;
     renderer.current?.settle(slot);
   }, [slot]);
 
@@ -61,6 +63,7 @@ function Exhibition({
     function key(event: KeyboardEvent) {
       if (
         open ||
+        canvas.current?.closest("[inert]") ||
         document.querySelector("dialog[open]") ||
         worlds.length < 2 ||
         event.defaultPrevented ||
@@ -118,33 +121,7 @@ function Exhibition({
     else setSlot(target);
   }
   return (
-    <section className="rack-set" aria-label="Garment rail">
-      <div className="rack-art" ref={artwork} aria-hidden="true">
-        {WORLDS.filter(w => w.piece.id === previous || worlds.includes(w)).map(({piece: poster}) => (
-          <div key={poster.id} data-poster={poster.id}
-            style={{visibility: poster.id === (previous ?? worlds[0].piece.id) ? "visible" : "hidden"}}>
-            <div className="rack-ink" style={{backgroundImage: `image-set(url("/rail/poster-${poster.id}.avif") 1x, url("/rail/poster-${poster.id}@2x.avif") 2x)`}} />
-          </div>
-        ))}
-      </div>
-      <div className="rack-filter">
-        <div className="rack-select">
-          <select
-            aria-label="Collection"
-            value={filter}
-            onChange={(e) => select(e.target.value as Filter, piece.id)}
-          >
-            <option value="all">All pieces</option>
-            {COLLECTIONS.map((c) => (
-              <option value={c.id} key={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <i aria-hidden />
-        </div>
-
-      </div>
+    <section className="rack-set" data-collection={worlds[0].collection} data-rail-ready={painted || undefined} aria-label="Garment rail">
       <div
         className="rack-scene"
         onPointerDown={begin}
@@ -153,6 +130,15 @@ function Exhibition({
         onPointerCancel={finish}
         onLostPointerCapture={finish}
       >
+        <div className="rack-art" ref={artwork} aria-hidden="true">
+          {worlds.map(({ piece: poster }) => (
+            <div key={poster.id} data-poster={poster.id}
+              style={{ visibility: poster.id === worlds[0].piece.id ? "visible" : "hidden" }}>
+              <img className="rack-ink" src={`/rail/art/${poster.id}.avif`} alt=""
+                width={623} height={623} draggable={false} decoding="async" />
+            </div>
+          ))}
+        </div>
         {!painted && (
           <img
             className="rack-poster"
@@ -174,7 +160,7 @@ function Exhibition({
         </h1>
       </div>
       <div className="rack-footer">
-        <div className="rack-picker" role="group" aria-label="Browse pieces">
+        {worlds.length > 1 && <div className="rack-picker" role="group" aria-label="Browse pieces">
           <button
             disabled={worlds.length < 2}
             onClick={() => setSlot(slot - 1)}
@@ -200,33 +186,16 @@ function Exhibition({
           <button disabled={worlds.length < 2} onClick={() => setSlot(slot + 1)} aria-label="Next piece">
             →
           </button>
-        </div>
+        </div>}
         <div className="rack-order">
           <strong>{inr(piece.price)}</strong>
-          <Link prefetch={false} href={"/pieces/" + piece.id}>
+          <Link prefetch={false} href={"/pieces/" + piece.id} onNavigate={() => {
+            window.history.replaceState({ ...window.history.state, railPiece: piece.id }, "");
+          }}>
             View on model <span aria-hidden>↗</span>
           </Link>
         </div>
       </div>
     </section>
-  );
-}
-
-export function GarmentRail() {
-  const [{filter, previous}, setCollection] = useState<{filter: Filter; previous: string | null}>({filter: "all", previous: null});
-  const { count, setOpen } = useBag();
-  return (
-    <main className="rack" data-lp>
-      <header className="rack-head">
-        <Link href="/" className="rack-brand" aria-label="Fallen Saints home">
-          FS
-        </Link>
-        <button aria-label={`Open bag, ${count} items`} onClick={() => setOpen(true)}>
-          <span className="rack-bag-icon" aria-hidden="true" /> {count}
-        </button>
-      </header>
-      <Exhibition key={filter} filter={filter} previous={previous}
-        select={(value, from) => setCollection({filter: value, previous: from})} worlds={byCollection(filter)} />
-    </main>
   );
 }

@@ -8,7 +8,7 @@ import { SIZES, type Piece, type Size } from "@/lib/pieces";
 type Choices = { sizes: Record<string, Size>; select: (id: string, size: Size) => void };
 const SizeChoices = createContext<Choices | null>(null);
 
-export function CatalogueShell({ children }: { children: ReactNode }) {
+export function CatalogueShell({ children, navigation }: { children: ReactNode; navigation?: ReactNode }) {
   const { count, setOpen } = useBag();
   const [sizes, setSizes] = useState<Record<string, Size>>({});
   const select = (id: string, size: Size) => setSizes(previous => ({ ...previous, [id]: size }));
@@ -16,7 +16,7 @@ export function CatalogueShell({ children }: { children: ReactNode }) {
     <div className="cat" data-lp>
       <header className="cat-head">
         <Link href="/" className="cat-brand">Fallen Saints</Link>
-        <nav aria-label="Collection navigation"><Link href="/pieces-4">All pieces</Link></nav>
+        <nav aria-label="Collection navigation">{navigation ?? <Link href="/pieces">All pieces</Link>}</nav>
         <button className="cat-bag" aria-label={"Open bag, " + count + " items"} onClick={() => setOpen(true)}>Bag <span>{count}</span></button>
       </header>
       {children}

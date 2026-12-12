@@ -14,7 +14,8 @@ export function createRail(
   const sample = copy;
   let width = 0,
     height = 0,
-    density = 1;
+    density = 1,
+    narrow = false;
   let position = initial,
     frame = 0,
     disposed = false;
@@ -81,7 +82,7 @@ export function createRail(
     }
   }
   function prism() {
-    const edge = width * (width < 760 ? 0.915 : 0.885);
+    const edge = width * (narrow ? 0.915 : 0.885);
     const inset = Math.max(0, Math.floor(edge - 18));
     const span = width - inset;
     sample.clearRect(0, 0, glass.width, glass.height);
@@ -105,7 +106,7 @@ export function createRail(
     context.closePath();
     context.clip();
     context.clearRect(edge, 0, width - edge, height);
-    const pitch = width < 760 ? 9 : 13;
+    const pitch = narrow ? 9 : 13;
     const sourceScale = glass.width / span;
     for (let x = edge; x < width; x += pitch) {
       // Stretch the center of each flute and compress its shoulder.
@@ -159,9 +160,8 @@ export function createRail(
 
   function paint() {
     if (disposed || !width || !height) return;
-    const narrow = width < 760;
     const center = width * (narrow ? 0.48 : 0.68);
-    const size = Math.min(width * (narrow ? 0.9 : 0.54), height * 0.72);
+    const size = Math.min(width * (narrow ? 0.87 : 0.54), height * 0.72);
     const leftStep = width * (narrow ? 0.79 : 0.96);
     const rightStep = width * (narrow ? 0.79 : 0.42);
     context.setTransform(density, 0, 0, density, 0, 0);
@@ -202,9 +202,9 @@ export function createRail(
   }
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    width = Math.round(rect.width);
-    height = Math.round(rect.height);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    narrow = getComputedStyle(canvas).getPropertyValue("--stacked-rail").trim() === "1";
     density = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
