@@ -30,8 +30,8 @@ html:has(.cat) { scrollbar-gutter:auto; background:#eee7da; }
   letter-spacing:-.05em;
 }
 .cat-title-text em { color:var(--gold); }
-.cat-engraving { display:block; width:100%; height:auto; background:var(--paper); isolation:isolate; }
-.cat-ink { mix-blend-mode:darken; filter:brightness(1.055); }
+.cat-engraving { position:relative; width:100%; aspect-ratio:2172/652; overflow:hidden; }
+.cat-engraving img,.cat-halo-motion { position:absolute; inset:0; width:100%; height:auto; }
 .cat-edition {
   display:grid;
   grid-template-columns:auto 1fr auto 1fr auto;

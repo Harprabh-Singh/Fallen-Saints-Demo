@@ -1,10 +1,10 @@
-import { useEffect, useId, useState } from "react";
-import { preload } from "react-dom";
+import Image from "next/image";
+import { useId, useState } from "react";
 
-const artwork = "/catalogue/fallen-halo.avif";
+const artwork = "/catalogue/fallen-engraving.avif";
 
-// The engraving, lettering and loose feathers share one image. These windows
-// use its native coordinates so each feather can move without a second copy.
+// The first 652 rows are the complete stationary engraving. The strip below
+// it holds the four loose feathers, so both layers use one download.
 const feathers = [
   [1450, 480, 105, 50],
   [1535, 520, 144, 80],
@@ -12,20 +12,12 @@ const feathers = [
   [1958, 338, 96, 80],
 ];
 
-function FallenHalo() {
+function HaloMotion() {
   const id = useId();
 
   return (
-    <svg className="cat-engraving" viewBox="0 0 2172 652" aria-hidden="true" focusable="false">
+    <svg className="cat-halo-motion" viewBox="0 0 2172 652" aria-hidden="true" focusable="false">
       <defs>
-        <image id={id + "-plate"} href={artwork} width="2172" height="624" />
-        {/* Keep the wing and fingertips above the back of the ring. Leave the
-            last letter and loose feathers out of this stationary layer. */}
-        <clipPath id={id + "-cut"}>
-          <path d="M0 0H2172V330H1956V475H1914V453H1804V510H1620L1556 462H1410V534H1246
-            L1217 523 1208 503 1201 527 1195 527 1199 497 1177 517 1170 515 1192 485 1205 475
-            V375L1140 361H1050L1010 380V492H934V624H0Z" />
-        </clipPath>
         <linearGradient id={id + "-gold"}>
           <stop stopColor="#8a5d1d" />
           <stop offset=".08" stopColor="#f7dda2" />
@@ -50,7 +42,6 @@ function FallenHalo() {
           <path d="M978 542A136 39 0 0 1 1250 542" fill="none" stroke="#755420" strokeWidth="1.5" />
         </g>
       </g>
-      <use className="cat-ink" href={"#" + id + "-plate"} clipPath={`url(#${id}-cut)`} />
       <path className="cat-falling-s" fill="#151413" d="M1192 383L1183 465C1181 404 1151 367 1110 367
         C1083 367 1064 384 1064 413C1064 466 1173 491 1173 570
         C1173 614 1138 647 1090 647C1047 647 1011 608 997 624L1027 493
@@ -69,10 +60,10 @@ function FallenHalo() {
             1246 562 1243 589 1240 562 1225 573 1237 559 1210 556 1237 553 1225 539 1240 550Z" />
         </g>
       </g>
-      {feathers.map(([x, y, width, height]) => (
+      {feathers.map(([x, y, width, height], index) => (
         <g key={x} className="cat-feather" style={{ transformOrigin: `${x + width / 2}px ${y + height / 2}px` }}>
-          <svg className="cat-ink" x={x} y={y} width={width} height={height} viewBox={[x, y, width, height].join(" ")}>
-            <use href={"#" + id + "-plate"} />
+          <svg overflow="hidden" x={x} y={y} width={width} height={height} viewBox={[(index + 1) * 160, 660, width, height].join(" ")}>
+            <image href={artwork} width="2172" height="748" />
           </svg>
         </g>
       ))}
@@ -82,22 +73,15 @@ function FallenHalo() {
 
 export function FallenHeading({ count }: { count: number }) {
   const [ready, setReady] = useState(false);
-  preload(artwork, { as: "image", type: "image/avif", fetchPriority: "high" });
-
-  // Start the moving type and engraving together, even on a cold mobile load.
-  useEffect(() => {
-    const image = new Image();
-    image.src = artwork;
-    image.decode().then(() => setReady(true)).catch(() => {
-      // The typeset title is also the fallback when images are unavailable.
-    });
-  }, []);
-
   return (
     <header className="cat-heading">
       <h1 id="cat-title">
         <span className={ready ? "sr-only" : "cat-title-text"}>The <em>Pieces</em></span>
-        {ready && <FallenHalo />}
+        <span className="cat-engraving" hidden={!ready} aria-hidden="true">
+          <Image src={artwork} alt="" width={2172} height={748} unoptimized loading="eager" fetchPriority="high"
+            onLoad={() => setReady(true)} onError={() => setReady(false)} />
+          {ready && <HaloMotion />}
+        </span>
       </h1>
       <div className="cat-edition">
         <span>Ch. I <span aria-hidden="true">—</span> Drop 01</span>
