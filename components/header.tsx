@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PIECES } from "@/lib/pieces";
 import { EASE, frame, reduced } from "@/lib/motion";
@@ -10,8 +10,6 @@ import { useBag } from "./bag";
 
 const LINKS = [
   { k: "pieces", label: "Pieces", href: "/pieces" },
-  { k: "pieces2", label: "Pieces 2", href: "/pieces-2" },
-  { k: "catalogue", label: "Catalogue", href: "/pieces-4" },
   { k: "file", label: "Drop file", href: "/#file" },
   { k: "making", label: "Details", href: "/#making" },
   { k: "story", label: "Our story", href: "/our-story" },
@@ -19,17 +17,21 @@ const LINKS = [
 
 const MENU = [
   { k: "pieces", n: "01", label: "The pieces", img: PIECES[0].img, bg: "#DDD5C6", fit: "contain", pad: "10%", cap: "Four pieces — available now" },
-  { k: "pieces2", n: "02", label: "Pieces 2", img: PIECES[1].img, bg: "#1A1817", fit: "contain", pad: "10%", cap: "The image ritual — front and back" },
-  { k: "catalogue", n: "03", label: "The catalogue", img: { src: "/mannequins/bad-influence-front.avif", w: 1024, h: 1536 }, bg: "#151310", fit: "contain", pad: "0", cap: "Drop 01 on the model" },
-  { k: "file", n: "04", label: "Drop file", img: PIECES[2].img, bg: "#A23A35", fit: "contain", pad: "10%", cap: "Look closer" },
-  { k: "making", n: "05", label: "Details", img: PIECES[0].photo!, bg: "#0F0E0D", fit: "cover", pad: "0", cap: "Fabric, fit, stitch" },
-  { k: "story", n: "06", label: "Our story", img: PIECES[0].img, bg: "#ECE6DA", fit: "contain", pad: "10%", cap: "Not made to fit in" },
-  { k: "list", n: "07", label: "Next drop", img: PIECES[3].img, bg: "#CFC6B4", fit: "contain", pad: "10%", cap: "An email when it’s announced" },
-  { k: "bag", n: "08", label: "Bag", img: PIECES[1].img, bg: "#1A1817", fit: "contain", pad: "10%", cap: "What you’ve already decided" },
+  { k: "file", n: "02", label: "Drop file", img: PIECES[2].img, bg: "#A23A35", fit: "contain", pad: "10%", cap: "Look closer" },
+  { k: "making", n: "03", label: "Details", img: PIECES[0].photo!, bg: "#0F0E0D", fit: "cover", pad: "0", cap: "Fabric, fit, stitch" },
+  { k: "story", n: "04", label: "Our story", img: PIECES[0].img, bg: "#ECE6DA", fit: "contain", pad: "10%", cap: "Not made to fit in" },
+  { k: "list", n: "05", label: "Next drop", img: PIECES[3].img, bg: "#CFC6B4", fit: "contain", pad: "10%", cap: "An email when it’s announced" },
+  { k: "bag", n: "06", label: "Bag", img: PIECES[1].img, bg: "#1A1817", fit: "contain", pad: "10%", cap: "What you’ve already decided" },
 ] as const;
+
+// With cacheComponents, pages you've left stay in the DOM (hidden) so Back is instant.
+// Only count markers on the page that's actually showing.
+const shown = (n: Element | null): n is HTMLElement => !!n && (n as HTMLElement).checkVisibility();
 
 export function Header() {
   const router = useRouter();
+  const path = usePathname();
+  const arrived = useRef<() => void>(() => {});
   const { count, setOpen, menu, setMenu } = useBag();
   const nav = useRef<HTMLElement>(null);
   const menuEl = useRef<HTMLDivElement>(null);
@@ -49,8 +51,13 @@ export function Header() {
   // Tone-aware, hide-on-scroll-down header (same rules as the reference).
   useEffect(() => {
     const el = nav.current!;
-    let lsy: number | null = null, hidden = false, key = "";
-    return frame(() => {
+    let lsy: number | null = null, hidden = false, key = "", settle = 0, cap = 0;
+    // A route change or Back/Forward restores the scroll position with a smooth scroll; that isn't the reader
+    // scrolling down, so the header stays shown until the page has stopped moving (at most 3s).
+    const arrive = () => { const t = performance.now(); lsy = null; hidden = false; settle = t + 600; cap = t + 3000; };
+    arrived.current = arrive;
+    addEventListener("popstate", arrive);
+    const stop = frame((_, now) => {
       const H = innerHeight;
       let tone = "dark";
       document.querySelectorAll<HTMLElement>("[data-tone]").forEach((s) => {
@@ -59,9 +66,10 @@ export function Header() {
       });
       const sy = scrollY, dsy = sy - (lsy ?? sy);
       lsy = sy;
+      if (now < settle && dsy !== 0) settle = Math.min(cap, now + 250);
       const solid = sy > 140;
-      if (!solid) hidden = false; else if (dsy > 3) hidden = true; else if (dsy < -3) hidden = false;
-      if (document.querySelector("[data-hdr-blend]")) {
+      if (!solid || now < settle) hidden = false; else if (dsy > 3) hidden = true; else if (dsy < -3) hidden = false;
+      if ([...document.querySelectorAll("[data-hdr-blend]")].some(shown)) {
         if (el.dataset.blend !== "1") { el.dataset.blend = "1"; el.style.transform = "none"; el.style.mixBlendMode = "difference"; el.style.color = "#ECE6DA"; el.style.backgroundColor = "transparent"; el.style.backdropFilter = "none"; key = ""; }
         return;
       }
@@ -79,11 +87,13 @@ export function Header() {
       let a: string | null = null;
       for (const id of ["pieces", "file", "making"]) {
         const s = document.getElementById(id);
-        if (s) { const r = s.getBoundingClientRect(); if (r.top <= H * 0.4 && r.bottom > H * 0.4) a = id; }
+        if (shown(s)) { const r = s.getBoundingClientRect(); if (r.top <= H * 0.4 && r.bottom > H * 0.4) a = id; }
       }
       if (a !== act.current) { act.current = a; paint(); }
     });
+    return () => { stop(); removeEventListener("popstate", arrive); };
   }, []);
+  useEffect(() => arrived.current(), [path]);
 
   // Menu link rise on open.
   useEffect(() => {
