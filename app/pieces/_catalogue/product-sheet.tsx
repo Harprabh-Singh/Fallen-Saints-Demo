@@ -1,12 +1,12 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Local art-directed plates are already encoded. */
 import Link from "next/link";
-import { useRef } from "react";
-import { ModelPortrait } from "@/components/model-portrait";
+import { useRef, useState } from "react";
 import { useBag } from "@/components/bag";
 import { WORLDS } from "@/lib/collections";
 import { GUIDE, GSM, SIZES, inr } from "@/lib/pieces";
+import { PieceHero } from "./piece-hero";
+import { PieceLetter } from "./piece-letter";
 import { Purchase } from "./shop";
 
 export function ProductSheet({ index }: { index: number }) {
@@ -14,9 +14,13 @@ export function ProductSheet({ index }: { index: number }) {
   const { count, setOpen, justAdded } = useBag();
   const sizes = useRef<HTMLDialogElement>(null);
   const artwork = useRef<HTMLDialogElement>(null);
+  const letter = useRef<HTMLDialogElement>(null);
+  const [closeUp, setCloseUp] = useState<{ src: string; alt: string } | null>(null);
   const next = WORLDS[(index + 1) % WORLDS.length].piece;
-  const print = "/lookbook/" + piece.id + "-print.webp";
+  const print = "/lookbook/" + piece.id + "-print";
   const added = justAdded?.id === piece.id;
+  const inspect = (src: string, alt: string) => { setCloseUp({ src, alt }); artwork.current?.showModal(); };
+  const buy = () => added ? setOpen(true) : sizes.current?.showModal();
 
   return <main className="pd" data-piece={piece.id}>
     <div className="pd-cover">
@@ -28,26 +32,16 @@ export function ProductSheet({ index }: { index: number }) {
           {count > 0 && <b>{count}</b>}
         </button>
       </header>
-      <div className="pd-composition">
-        <ModelPortrait key={piece.id} index={index} />
-        <aside className="pd-liner">
-          <p>{collectionLabel} <span>/</span> {piece.no}</p>
-          <button onClick={() => artwork.current?.showModal()} aria-label={"Inspect " + piece.name + " print"}>
-            <img src={print} alt="" /><span>Inspect print <i aria-hidden>↗</i></span>
-          </button>
-          <p>{piece.colour} · {GSM} GSM cotton</p>
-        </aside>
-      </div>
-    </div>
-    <div className="pd-buy">
-      <div className="pd-buy-inner">
-        <div><span>Oversized tee</span><strong>{inr(piece.price)}</strong></div>
-        <button onClick={() => added ? setOpen(true) : sizes.current?.showModal()}>{added ? "View bag" : "Select size"} <i aria-hidden>↗</i></button>
-      </div>
+      <PieceHero key={piece.id} index={index} buyLabel={added ? "View bag" : "Select size"}
+        onBuy={buy} onInspect={inspect} onComplete={() => {
+          const d = letter.current;
+          // Focus the letter itself, not its close button, so no focus ring lands on the × for a finger or mouse.
+          if (d && !d.open) { d.showModal(); d.focus(); }
+        }} />
     </div>
     <section className="pd-notes" aria-labelledby="pd-notes-title">
-      <button className="pd-plate" aria-label="Enlarge print artwork" onClick={() => artwork.current?.showModal()}>
-        <img src={print} alt={piece.name + " back print"} loading="lazy" /><span>Inspect print ↗</span>
+      <button className="pd-plate" aria-label="Enlarge print artwork" onClick={() => inspect(print, piece.name + " print artwork")}>
+        <picture><source type="image/avif" srcSet={print + ".avif"} /><img src={print + ".webp"} alt={piece.name + " print artwork"} loading="lazy" /></picture><span>Inspect print ↗</span>
       </button>
       <div className="pd-notes-copy">
         <p className="pd-collection">{collectionLabel} / {piece.no}</p>
@@ -64,8 +58,11 @@ export function ProductSheet({ index }: { index: number }) {
           <tbody>{SIZES.map(s => <tr key={s}><th>{s}</th><td>{GUIDE[s].chest}</td><td>{GUIDE[s].length}</td></tr>)}</tbody></table></details>
       </div>
     </dialog>
-    <dialog className="pd-lightbox" ref={artwork} aria-label={piece.name + " print detail"} onClick={e => { if (e.target === artwork.current) artwork.current.close(); }}>
-      <img src={print} alt={piece.name + " print detail"} loading="lazy" /><button aria-label="Close artwork" onClick={() => artwork.current?.close()}>×</button>
+    <PieceLetter dialog={letter} piece={piece} collectionLabel={collectionLabel} buyLabel={added ? "View bag" : "Select size"} onBuy={buy} />
+    <dialog className="pd-lightbox" ref={artwork} aria-label={closeUp?.alt ?? piece.name + " detail"} onClose={() => setCloseUp(null)}
+      onClick={e => { if (e.target === artwork.current) artwork.current.close(); }}>
+      {closeUp && <picture><source type="image/avif" srcSet={closeUp.src + ".avif"} /><img src={closeUp.src + ".webp"} alt={closeUp.alt} /></picture>}
+      <button aria-label="Close" onClick={() => artwork.current?.close()}>×</button>
     </dialog>
   </main>;
 }
