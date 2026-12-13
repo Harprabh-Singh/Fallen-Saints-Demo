@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Purchase } from "./shop";
 import { WORLDS } from "@/lib/collections";
 import { inr, type Piece } from "@/lib/pieces";
-import { showPlate } from "../pieces/(browse)/catalogue-position";
+import { showPlate } from "../(browse)/catalogue-position";
 import { FallenHeading } from "./fallen-heading";
 
 function GarmentPlate({ piece, collection }: { piece: Piece; collection: string }) {
@@ -17,7 +17,7 @@ function GarmentPlate({ piece, collection }: { piece: Piece; collection: string 
     <div className="cat-exposure"><img src={"/catalogue/" + piece.id + ".avif"} width={1024} height={1024} alt="" draggable={false} /><span className="cat-plate-label" aria-hidden>{piece.no} — {collection}</span></div>
     <div className="cat-exposure cat-reverse"><img src={"/catalogue/" + piece.id + "-reverse.avif"} width={1024} height={1024} alt="" draggable={false} /><span className="cat-plate-label" aria-hidden>{piece.no} — {collection}</span></div>
     <div className="cat-seam" aria-hidden="true"><span>‹ ›</span></div>
-    <Link className="cat-open-model" href={"/pieces-4/" + piece.id} aria-label={"View " + piece.name + " on the model"}>
+    <Link className="cat-open-model" href={"/pieces/" + piece.id} aria-label={"View " + piece.name + " on the model"}>
       <span className="cat-inspect">On model <b aria-hidden="true">＋</b></span>
     </Link>
     <input className="cat-split-control" type="range" min="0" max="100" value={split}
@@ -58,7 +58,7 @@ export function Catalogue() {
       <div ref={rail} className="cat-rail" onScroll={updatePosition}>
         {visible.map((world) => <article key={world.piece.id} className="cat-card" aria-label={world.piece.name}>
           <GarmentPlate piece={world.piece} collection={world.collectionLabel} />
-          <div className="cat-caption"><h2><Link href={"/pieces-4/" + world.piece.id}>{world.piece.name}</Link></h2><span>{inr(world.piece.price)}</span></div>
+          <div className="cat-caption"><h2><Link href={"/pieces/" + world.piece.id}>{world.piece.name}</Link></h2><span>{inr(world.piece.price)}</span></div>
           <p className="cat-meta">{world.piece.colour} · Oversized tee</p>
           <Purchase piece={world.piece} />
         </article>)}

@@ -1,4 +1,3 @@
-body:has(.cat) > header { display:none; }
 html:has(.cat) { scrollbar-gutter:auto; background:#eee7da; }
 .cat {
   --paper:#eee7da; --ink:#0c0b0a; --gold:#806126; --muted:#594f43; --line:#c5bcad;

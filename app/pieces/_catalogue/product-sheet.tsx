@@ -7,7 +7,7 @@ import { ModelPortrait } from "@/components/model-portrait";
 import { useBag } from "@/components/bag";
 import { WORLDS } from "@/lib/collections";
 import { GUIDE, GSM, SIZES, inr } from "@/lib/pieces";
-import { Purchase } from "../shop";
+import { Purchase } from "./shop";
 
 export function ProductSheet({ index }: { index: number }) {
   const { piece, collectionLabel, story } = WORLDS[index];
@@ -21,7 +21,7 @@ export function ProductSheet({ index }: { index: number }) {
   return <main className="pd" data-piece={piece.id}>
     <div className="pd-cover">
       <header className="pd-nav">
-        <Link href="/pieces-4" className="pd-return" aria-label="Back to all pieces"><span aria-hidden>⟵</span><small>All pieces</small></Link>
+        <Link href="/pieces" className="pd-return" aria-label="Back to all pieces"><span aria-hidden>⟵</span><small>All pieces</small></Link>
         <Link href="/" className="pd-brand">Fallen Saints</Link>
         <button className="pd-bag" onClick={() => setOpen(true)} aria-label={"Open bag, " + count + " items"}>
           <svg viewBox="0 0 26 29" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.35"><path d="M4 8h18l1.5 18h-21zM8.5 10V6a4.5 4.5 0 1 1 9 0v4" /></svg>
@@ -53,7 +53,7 @@ export function ProductSheet({ index }: { index: number }) {
         <p className="pd-collection">{collectionLabel} / {piece.no}</p>
         <h2 id="pd-notes-title">Construction</h2><p>{story}</p>
         <dl><div><dt>Colour</dt><dd>{piece.colour}</dd></div><div><dt>Cloth</dt><dd>{GSM} GSM cotton</dd></div><div><dt>Technique</dt><dd>{piece.tech}</dd></div></dl>
-        <Link className="pd-next" href={"/pieces-4/" + next.id}><span>Next piece</span><em>{next.name} ↗</em></Link>
+        <Link className="pd-next" href={"/pieces/" + next.id}><span>Next piece</span><em>{next.name} ↗</em></Link>
       </div>
     </section>
     <dialog className="pd-sheet" ref={sizes} aria-labelledby="pd-size-title" onClick={e => { if (e.target === sizes.current) sizes.current.close(); }}>
