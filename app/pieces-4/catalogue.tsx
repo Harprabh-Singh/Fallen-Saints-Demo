@@ -7,6 +7,7 @@ import { Purchase } from "./shop";
 import { WORLDS } from "@/lib/collections";
 import { inr, type Piece } from "@/lib/pieces";
 import { showPlate } from "../pieces/(browse)/catalogue-position";
+import { FallenHeading } from "./fallen-heading";
 
 function GarmentPlate({ piece, collection }: { piece: Piece; collection: string }) {
   const [split, setSplit] = useState(72);
@@ -53,10 +54,7 @@ export function Catalogue() {
   };
   return <main>
     <section id="catalogue" className="cat-section" aria-labelledby="cat-title">
-      <div className="cat-heading"><div><p><span>Ch. I</span> &nbsp; Drop 01</p><h1 id="cat-title">The <em>pieces.</em></h1></div>
-        <span className="cat-count" aria-live="polite">{visible.length} {visible.length === 1 ? "piece" : "pieces"}</span>
-      </div>
-      <div className="cat-toolbar"><p className="cat-instruction">Slide the seam to compare both sides.</p></div>
+      <FallenHeading count={visible.length} />
       <div ref={rail} className="cat-rail" onScroll={updatePosition}>
         {visible.map((world) => <article key={world.piece.id} className="cat-card" aria-label={world.piece.name}>
           <GarmentPlate piece={world.piece} collection={world.collectionLabel} />
