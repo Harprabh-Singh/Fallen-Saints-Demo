@@ -1,6 +1,6 @@
 import { EB_Garamond, Familjen_Grotesk } from "next/font/google";
 import { BrowseShell } from "./browse-shell";
-import "../../pieces-4/catalogue.css";
+import "../_catalogue/catalogue.css";
 import "../rail.css";
 import "./browse.css";
 

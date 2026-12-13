@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WORLDS } from "@/lib/collections";
-import { StudioProduct } from "../../pieces-2/_edition/studio-product";
-import { CatalogueShell } from "../../pieces-4/shop";
+import { ProductSheet } from "../_catalogue/product-sheet";
+import { CatalogueShell } from "../_catalogue/shop";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,5 +30,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PiecePage({ params }: Props) {
   const index = findPiece((await params).slug);
-  return <CatalogueShell><StudioProduct key={index} index={index} cataloguePath="/pieces" /></CatalogueShell>;
+  return <CatalogueShell><ProductSheet key={index} index={index} /></CatalogueShell>;
 }

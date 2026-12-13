@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Catalogue } from "../../pieces-4/catalogue";
+import { Catalogue } from "../_catalogue/catalogue";
 
 export const metadata: Metadata = {
   title: { absolute: "The Pieces | Fallen Saints" },

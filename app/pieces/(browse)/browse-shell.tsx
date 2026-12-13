@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { COLLECTIONS, WORLDS, type CollectionId } from "@/lib/collections";
-import { CatalogueShell } from "../../pieces-4/shop";
+import { CatalogueShell } from "../_catalogue/shop";
 import { activePlate, showPlate } from "./catalogue-position";
 import { clearCover, closeCover, preparePiece, reducedMotion, warmCovers } from "./collection-cover";
 import { RailSelection } from "./rail-selection";
